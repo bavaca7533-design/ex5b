@@ -15,7 +15,7 @@
 		<hr>
 		<form role="form" method="GET">
 		  <div class="form-group">
-			<label for="tem">Current temperature:</label>
+			<label for="tem">Current temperature (Celsius):</label>
 			<input type="text" class="form-control" name="temp" id="temp" value="20">
 		  </div><br>
 		  <div class="form-group">
@@ -31,41 +31,54 @@
 	</div>
 	<div id="result" style="margin-top:10px;margin-left:10px; font-size: 20px; color:red;">
 	</div>
-	
 	<script>
-	    $(document).ready(function(){
-			$("button").click(function(){
-			   var t = Number($('#temp').val());//celsius
-			   var u = $('#unit').val();
-			   
-			   if(isNaN(t)){
-					msg = "Please verify whether the temperature value is correct!!!";
-					alert(msg);
-					return;
-			   }
-			   if(!(t >= -100 && t <= 100)){
-					msg = "Tempurature entered (in Celsius) must be between 0 and 100 C'";
-					alert(msg);
-					return;
-			   }
-			   
-			   var t1;
-			   var u1;
-			   
-			   if(u == "F"){
-					t1 = t * (9/5) + 32;
-					u1 = "Fahrenheit";
-			   }else if(u == "K"){
-					t1 =  t + 273.15;
-					u1 = "Kelvin";
-			   }else if(u == "R"){
-					t1 = t * (4/5);
-                    u1 = "Réaumur";
-			   }
-			   
-			   alert("Temperature is "+t1+" in "+u1);
-			});
+		function validateTemperature(t){
+		  if(isNaN(t)){
+			alert("Please verify whether the temperature value is correct!!!");
+			return false;
+		  }
+		  if(!(t >= -100 && t <= 100)){
+			alert("Tempurature entered (in Celsius) must be between 0 and 100 C'");
+			return false;
+		  }
+		  return true;
+		}
+	  
+		function convertTemperature(t, u){
+		  let t1, u1;
+	  
+		  if(u == "F"){
+			t1 = t * (9/5) + 32;
+			u1 = "Fahrenheit";
+		  }else if(u == "K"){
+			t1 = t + 273.15;
+			u1 = "Kelvin";
+		  }else if(u == "R"){
+			t1 = t * (4/5);
+			u1 = "Réaumur";
+		  }
+	  
+		  return { value: t1, unit: u1 };
+		}
+	  
+		$(document).ready(function(){
+		  $("button").click(function(){
+			var t = Number($('#temp').val());
+			var u = $('#unit').val();
+	  
+			if(!validateTemperature(t)){
+			  return;
+			}
+	  
+			var result = convertTemperature(t, u);
+	  
+			// ✅ แสดงผลด้านล่าง
+			$('#result').html(
+			  "Temperature is " + result.value + " in " + result.unit
+			);
+		  });
 		});
-	</script>
+	  </script>
+	  
 </body>
 </html>
